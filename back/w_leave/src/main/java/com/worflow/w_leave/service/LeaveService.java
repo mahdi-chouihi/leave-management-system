@@ -35,7 +35,6 @@ public class LeaveService {
 
         for (WLeave old : leaves.findByMatEmp(mat)) {
             if ("Pending".equalsIgnoreCase(old.getLeaveStatus())) {
-                balance += days(old.getStartLeave(), old.getEndLeave()); // refund
                 leaves.delete(old);
             } else if (!"Denied".equalsIgnoreCase(old.getLeaveStatus())
                     && !start.isAfter(old.getEndLeave()) && !end.isBefore(old.getStartLeave())) {
@@ -43,25 +42,42 @@ public class LeaveService {
             }
         }
 
-        balance -= days(start, end);
-        if (balance < 0) fail("Not enough days left");
+        int remaining = balance - days(start, end);
+        if (remaining < 0) fail("Not enough days left");
 
         if (emp != null) {
-            emp.setDaysLeft(balance);
-            employees.save(emp);
             request.setMatBoss(emp.getMatBoss());
             request.setLeaveStatus("Pending");
+            request.setDaysLeft(balance);
         } else {
-            boss.setDaysLeft(balance);
+            boss.setDaysLeft(remaining);
             employers.save(boss);
             request.setMatBoss(null);
             request.setLeaveStatus("Approved");
+            request.setDaysLeft(remaining);
         }
-        request.setDaysLeft(balance);
         request.setCreationDate(LocalDateTime.now());
         return leaves.save(request);
     }
+    @Transactional
+    public WLeave decide(String matEmp, String matBoss, String status) {
+        if (!"Approved".equals(status) && !"Denied".equals(status)) fail("Invalid status");
 
+        WLeave leave = leaves.findByMatBossAndMatEmpAndLeaveStatus(matBoss, matEmp, "Pending");
+        if (leave == null) fail("No pending request found");
+
+        if ("Approved".equals(status)) {
+            var emp = employees.findByMatEmp(matEmp);
+            int remaining = emp.getDaysLeft() - days(leave.getStartLeave(), leave.getEndLeave());
+            if (remaining < 0) fail("Not enough days left");
+            emp.setDaysLeft(remaining);
+            employees.save(emp);
+            leave.setDaysLeft(remaining);
+        }
+
+        leave.setLeaveStatus(status);
+        return leaves.save(leave);
+    }
     private int days(LocalDate start, LocalDate end) {
         return (int) ChronoUnit.DAYS.between(start, end) + 1;
     }

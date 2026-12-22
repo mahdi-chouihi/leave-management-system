@@ -3,9 +3,6 @@ import { Router } from '@angular/router';
 import { SharedService } from '../services/shared/shared.service';
 import { WLeaveService } from '../services/WLeave/wleave.service';
 import { DateLeave } from '../classes/dateLeave/date-leave';
-import { UpdatePending } from '../classes/updatePending/update-pending';
-import { EmployeeService } from '../services/employee/employee.service';
-import { UpdateDaysLeft } from '../classes/updateDaysLeft/update-days-left';
 
 @Component({
   selector: 'app-notifcard',
@@ -14,100 +11,42 @@ import { UpdateDaysLeft } from '../classes/updateDaysLeft/update-days-left';
 })
 export class NotifcardComponent {
   daten: DateLeave = new DateLeave();
-  pendUpdate:UpdatePending=new UpdatePending();
-  caseDeny:UpdateDaysLeft=new UpdateDaysLeft();
-  nameC:string=''
-  phrase:string='';
-  phrase2:string='';
+  nameC = '';
+  phrase = '';
+  phrase2 = '';
   isAccepted = false;
   isDenied = false;
-  daysNum:number=0;
-  Num:number=0;
-  constructor(
-    private employeeservice :EmployeeService ,
-    private wLeaveService :WLeaveService,
+
+  constructor(private wLeaveService: WLeaveService,
     private sharedService: SharedService,
-    private router: Router, 
-  ){}
+    private router: Router) {}
+
   ngOnInit() {
-    this.info();
-}
-  accept() {
-    if(this.daten.daysLeft)
-      this.Num=this.daten.daysLeft;
+    const leave = this.sharedService.getnotifcardbymatemp;
+    if (!leave?.startLeave || !leave.endLeave) return;
+    this.daten = leave;
+    const ms = new Date(leave.endLeave).getTime() - new Date(leave.startLeave).getTime();
+    this.nameC = `${leave.lnameEmp} ${leave.fnameEmp}`;
+    this.phrase = `I am writing to request ${Math.round(ms / 86400000) + 1} day(s) of leave,`;
+    this.phrase2 = `from ${leave.startLeave} to ${leave.endLeave}.`;
+  }
 
-    this.pendUpdate.daysLeft=this.Num.toString()
-    this.pendUpdate.leaveStatus='Approved'
-    this.wLeaveService.updatePending(this.pendUpdate).subscribe({
-      next: data => {
-        
-        console.log(data)
-  
+  accept() { this.decide('Approved'); }
+
+  deny() { this.decide('Denied'); }
+
+  private decide(leaveStatus: string) {
+    this.wLeaveService.updatePending({
+      matEmp: this.daten.matEmp!,
+      matBoss: this.daten.matBoss!,
+      leaveStatus,
+      daysLeft: ''
+    }).subscribe({
+      next: () => {
+        this.sharedService.notif = [];
+        this.router.navigate(['/post-login']);
       },
-          error: error => {
-            console.log('something went wrong, please try again.');  
-          },
-          complete: () => {
-            console.log('work leave request completed');  
-          }
-        });
-        this.Num=0;
-        this.sharedService.notif=[]
-        this.router.navigate(['post-login'])
+      error: err => alert(err.error?.message ?? 'Something went wrong, please try again.')
+    });
   }
-
-  deny() {
-    if(this.daten.daysLeft)
-      this.Num=this.daten.daysLeft+ this.daysNum;
-    this.caseDeny.daysLeft=this.Num;
-    if(this.daten.matEmp )
-    this.caseDeny.matBoss=this.daten.matEmp;
-    this.pendUpdate.daysLeft=this.Num.toString();
-    this.pendUpdate.leaveStatus='Denied'
-    this.wLeaveService.updatePending(this.pendUpdate).subscribe({
-      next: data => {
-        
-        console.log(data)
-  
-      },
-          error: error => {
-            console.log('something went wrong, please try again.');  
-          },
-          complete: () => {
-            console.log('work leave request completed');  
-          }
-        });
-        this.employeeservice.UpdateDaysLeftEmployee(this.caseDeny).subscribe({
-          next: data => {
-            
-            console.log(data)
-      
-          },
-              error: error => {
-                console.log('something went wrong, please try again.');  
-              },
-              complete: () => {
-                console.log('work leave request completed');  
-              }
-            });
-        this.sharedService.notif=[]
-        this.router.navigate(['post-login'])
-  }
-
-  info(){
-    if(this.sharedService.getnotifcardbymatemp)
-    this.daten=this.sharedService.getnotifcardbymatemp;
-  if (this.daten.startLeave && this.daten.endLeave && this.daten.matBoss && this.daten.matEmp) {
-    const start = new Date(this.daten.startLeave);
-    const end = new Date(this.daten.endLeave);
-
-    const timeDiff = end.getTime() - start.getTime();
-    this.nameC=this.daten.lnameEmp+" "+this.daten.fnameEmp 
-    this.daysNum =  (Math.ceil(timeDiff / (1000 * 3600 * 24))+1);
-    this.phrase='I hope this message finds you well. I am writing to  request leave from work for '+ this.daysNum+' days, ';
-    this.phrase2='starting from'+this.daten.startLeave+  ' to ' + this.daten.endLeave+'.';
-    this.pendUpdate.matBoss =this.daten.matBoss;
-    this.pendUpdate.matEmp=this.daten.matEmp;
-  }
-}
 }

@@ -33,17 +33,7 @@ public class EmployeeCon {
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    @PostMapping("/leave-form")
-    public ResponseEntity<Employee> UpdateDaysLeftEmployee(@RequestBody Map<String,String> UpdateRequest){
-        String matBoss = String.valueOf(UpdateRequest.get("matBoss"));
-        System.out.println(matBoss);
-        System.out.println(UpdateRequest.get("daysLeft"));
-        Employee emp = repository.findByMatEmp(matBoss);
-        emp.setDaysLeft(Integer.valueOf(UpdateRequest.get("daysLeft")));
-        repository.save(emp);
-        return ResponseEntity.ok(emp);
 
-    }
 }
 
 

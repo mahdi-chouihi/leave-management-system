@@ -44,10 +44,7 @@ export class LeaveUpdateComponent {
           const start = new Date(leave.startLeave);
           const end = new Date(leave.endLeave);
 
-          if (leave.leaveStatus === 'Pending') {
-            // these days come back when the request is replaced
-            balance += Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
-          } else if (leave.leaveStatus === 'Approved') {
+          if (leave.leaveStatus === 'Approved') {
             start.setDate(start.getDate() - 1);
             this.unselectableRanges.push({ start, end });
           }

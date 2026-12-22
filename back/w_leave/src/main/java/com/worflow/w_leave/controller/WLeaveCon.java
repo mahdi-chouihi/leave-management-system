@@ -44,17 +44,9 @@ public class WLeaveCon {
         return ResponseEntity.ok(wl);
     }
     @PostMapping("/notifcard")
-    public ResponseEntity<WLeave> updatePending(@RequestBody Map<String, String> sth) {
-        String matEmp = sth.get("matEmp");
-        String matBoss = sth.get("matBoss");
-        String leaveStatus = sth.get("leaveStatus");
-        String daysLeft =sth.get("daysLeft");
-        WLeave wl  = repository.findByMatBossAndMatEmpAndLeaveStatus(matBoss, matEmp,"pending");
-
-        wl.setDaysLeft(Integer.parseInt(daysLeft));
-        wl.setLeaveStatus(leaveStatus);
-        repository.save(wl);
-        return ResponseEntity.ok(wl);
+    public ResponseEntity<WLeave> updatePending(@RequestBody Map<String, String> body) {
+        return ResponseEntity.ok(service.decide(
+                body.get("matEmp"), body.get("matBoss"), body.get("leaveStatus")));
     }
 
 }
