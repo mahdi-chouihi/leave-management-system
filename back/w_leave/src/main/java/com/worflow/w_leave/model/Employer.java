@@ -25,8 +25,9 @@ public class Employer {
 
     @Column(name = "lname_boss", nullable = false, length = 30)
     private String lnameBoss;
-
-    @Column(name = "pass_boss", nullable = false, length = 30)
+    
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "pass_boss", nullable = false, length = 100)
     private String passBoss;
 
     @Column(name = "days_left")

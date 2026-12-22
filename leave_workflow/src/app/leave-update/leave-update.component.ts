@@ -26,30 +26,26 @@ export class LeaveUpdateComponent {
     this.minStartDate.setHours(0, 0, 0, 0);
 
     const emp = this.sharedService.emp;
-    if (!emp?.matEmp || !emp.passEmp) return;
+    if (!emp?.matEmp) return;
 
     this.dateS.matEmp = emp.matEmp;
     this.dateS.fnameEmp = emp.fnameEmp;
     this.dateS.lnameEmp = emp.lnameEmp;
 
-    this.employeeservice.loginEmployee({ username: emp.matEmp, password: emp.passEmp })
-      .subscribe((user: any) => this.loadLeaves(user.daysLeft));
+    this.employeeservice.getBalance(emp.matEmp).subscribe(n => this.loadLeaves(n));
   }
 
   loadLeaves(balance: number) {
+    this.days = `you have ${balance} ${balance === 1 ? 'day' : 'days'} left`;
     this.wLeaveService.getWLeaveEmp(this.dateS.matEmp!).subscribe({
       next: data => {
         for (const leave of data) {
-          if (!leave.startLeave || !leave.endLeave) continue;
-          const start = new Date(leave.startLeave);
-          const end = new Date(leave.endLeave);
-
-          if (leave.leaveStatus === 'Approved') {
+          if (leave.leaveStatus === 'Approved' && leave.startLeave && leave.endLeave) {
+            const start = new Date(leave.startLeave);
             start.setDate(start.getDate() - 1);
-            this.unselectableRanges.push({ start, end });
+            this.unselectableRanges.push({ start, end: new Date(leave.endLeave) });
           }
         }
-        this.days = `you have ${balance} ${balance === 1 ? 'day' : 'days'} left`;
       },
       error: () => alert('Fetching dates went wrong, please try again.')
     });

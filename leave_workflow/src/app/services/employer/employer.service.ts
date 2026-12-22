@@ -1,23 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { User } from '../../classes/user/user';
-import { Observable } from 'rxjs';
 import { Employer } from '../../classes/employer/employer';
-import { UpdateDaysLeft } from '../../classes/updateDaysLeft/update-days-left';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class EmployerService {
-  private baseUrl = "http://localhost:8081/employer/login";
-  private baseUrl2 = "http://localhost:8081/employer/leave-form";
-  constructor(private httpclient:HttpClient) { }
-  loginEmployer(user :User):Observable<object>{
-    // console.log(user)
-    return this.httpclient.post<Employer>(`${this.baseUrl}`,user)
+  private url = 'http://localhost:8081/employer';
+  constructor(private httpclient: HttpClient) {}
+
+  loginEmployer(user: User) {
+    return this.httpclient.post<Employer>(`${this.url}/login`, user);
   }
-  UpdateDaysLeftEmployer(updateDaysLeft :UpdateDaysLeft):Observable<object>{
-    // console.log(user)
-    return this.httpclient.post<Employer>(`${this.baseUrl2}`,updateDaysLeft)
+
+  getBalance(mat: string) {
+    return this.httpclient.get<number>(`${this.url}/balance/${mat}`);
   }
 }

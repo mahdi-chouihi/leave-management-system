@@ -35,18 +35,16 @@ export class LeaveFormComponent {
     const emp = this.sharedService.emp;
     const boss = this.sharedService.empr;
 
-    if (emp?.matEmp && emp.passEmp) {
+    if (emp?.matEmp) {
       this.dateS.matEmp = emp.matEmp;
       this.dateS.fnameEmp = emp.fnameEmp;
       this.dateS.lnameEmp = emp.lnameEmp;
-      this.employeeservice.loginEmployee({ username: emp.matEmp, password: emp.passEmp })
-        .subscribe((data: any) => this.showBalance(data.daysLeft));
-    } else if (boss?.matBoss && boss.passBoss) {
+      this.employeeservice.getBalance(emp.matEmp).subscribe(n => this.showBalance(n));
+    } else if (boss?.matBoss) {
       this.dateS.matEmp = boss.matBoss;
       this.dateS.fnameEmp = boss.fnameBoss;
       this.dateS.lnameEmp = boss.lnameBoss;
-      this.employerservice.loginEmployer({ username: boss.matBoss, password: boss.passBoss })
-        .subscribe((data: any) => this.showBalance(data.daysLeft));
+      this.employerservice.getBalance(boss.matBoss).subscribe(n => this.showBalance(n));
     }
   }
 
