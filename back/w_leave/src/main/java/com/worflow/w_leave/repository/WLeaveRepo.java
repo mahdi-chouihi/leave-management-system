@@ -12,6 +12,7 @@ public interface WLeaveRepo extends JpaRepository<WLeave, Integer> {
      WLeave save(WLeave wleave);
      List<WLeave> findByMatEmp(String matEmp);
      WLeave findTopByMatEmpOrderByDaysLeftAsc(String matEmp);
+     WLeave findTopByMatEmpOrderByCreationDateDesc(String matEmp);
 
 
      List<WLeave> findByMatBossAndLeaveStatus(String mat, String pending);

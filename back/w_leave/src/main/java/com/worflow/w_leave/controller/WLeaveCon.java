@@ -18,21 +18,12 @@ import java.util.Map;
 public class WLeaveCon {
     @Autowired
     private WLeaveRepo repository;
+    @Autowired
+    private com.worflow.w_leave.service.LeaveService service;
 
     @PostMapping("/leave-form")
     public ResponseEntity<WLeave> insertWLeave(@RequestBody WLeave wleave){
-        wleave=repository.save(wleave);
-        System.out.println(wleave);
-        System.out.println(wleave.getEndLeave());
-        System.out.println(wleave.getLeaveStatus());
-        System.out.println(wleave.getStartLeave());
-        System.out.println(wleave.getCreationDate());
-        System.out.println(wleave.getDaysLeft());
-        System.out.println(wleave.getFnameEmp());
-        System.out.println(wleave.getLnameEmp());
-        System.out.println(wleave.getMatEmp());
-        System.out.println(wleave.getMatBoss());
-        return ResponseEntity.ok(wleave);
+        return ResponseEntity.ok(service.create(wleave));
     }
     @PostMapping("/fetch")
     public ResponseEntity<List<WLeave>> getWLeaveEmp(@RequestBody String mat) {
@@ -41,17 +32,10 @@ public class WLeaveCon {
     }
     @PostMapping("/status-check")
     public ResponseEntity<WLeave> getStatus(@RequestBody String mat) {
-        WLeave wl = repository.findTopByMatEmpOrderByDaysLeftAsc(mat);
+        WLeave wl = repository.findTopByMatEmpOrderByCreationDateDesc(mat);
         return ResponseEntity.ok(wl);
     }
-    @PostMapping("/update-pending")
-    public ResponseEntity<WLeave> getStatusAndDelete(@RequestBody String mat) {
-        WLeave wl = repository.findTopByMatEmpOrderByDaysLeftAsc(mat);
-        if (wl != null) {
-            repository.delete(wl);
-        }
-        return ResponseEntity.ok(wl);
-    }
+
 
     @PostMapping("/notification")
     public ResponseEntity<List<WLeave>> getPending(@RequestBody String mat) {
