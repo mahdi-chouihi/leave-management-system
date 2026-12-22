@@ -18,18 +18,11 @@ public class EmployerCon {
     private EmployerRepo repository;
     @PostMapping("/login")
     public ResponseEntity<Employer> loginUser(@RequestBody Map<String, String> loginRequest){
-        String matBoss = loginRequest.get("username");
-        String passEmp = loginRequest.get("password");
-        Employer empr = repository.findByMatBoss(matBoss);
-        System.out.println(empr);
-        System.out.println(matBoss);
-        System.out.println(passEmp);
-        System.out.println(empr.getPassBoss());
-        if(empr.getPassBoss().equals(passEmp))
-
-            return ResponseEntity.ok(empr);
-
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        Employer empr = repository.findByMatBoss(loginRequest.get("username"));
+        if (empr == null || !empr.getPassBoss().equals(loginRequest.get("password"))) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(empr);
     }
 
 
