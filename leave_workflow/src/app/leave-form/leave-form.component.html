@@ -43,6 +43,7 @@
       </div>
 
       <p style="color: red;">{{days}}</p>
+      <p class="error-line" *ngIf="toast.type === 'error' && toast.message">{{ toast.message }}</p>
       <button mat-raised-button color="primary" type="submit" [disabled]="leaveForm.invalid">Submit</button>
     </form>
   </div>

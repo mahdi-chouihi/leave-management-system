@@ -92,3 +92,9 @@ button.close-btn:not(.mat-mdc-icon-button):hover { background: #fee2e2; color: #
 @keyframes toast-in {
   from { opacity: 0; transform: translate(-50%, -16px); }
 }
+.error-line { margin: 4px 0 8px; color: #dc2626; font-size: 14px; }
+.user-badge {
+  position: fixed; top: 12px; right: 66px; width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #dbeafe; color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}

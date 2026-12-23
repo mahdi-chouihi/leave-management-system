@@ -3,7 +3,7 @@
     <i class="fa-solid fa-inbox"></i> Pending requests
     <span class="count" *ngIf="pendingCount">{{ pendingCount }}</span>
   </button>
-
+  <div class="user-badge">{{ initials }}</div>
   <button class="logout-btn" (click)="logout()" title="Log out" aria-label="Log out">
     <i class="fa-solid fa-right-from-bracket"></i>
   </button>

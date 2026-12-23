@@ -11,7 +11,7 @@ export class LoginComponent {
   user = new User();
 
   constructor(private router: Router, private employees: EmployeeService,
-    private employers: EmployerService, private shared: SharedService, private toast: ToastService) {}
+    private employers: EmployerService, private shared: SharedService, public toast: ToastService) {}
 
   onSubmit() {
     const fail = () => this.toast.show('Invalid credentials', 'error');

@@ -16,6 +16,12 @@ export class PostLoginComponent {
     private sharedService: SharedService,
     private wLeaveService: WLeaveService) {}
     get pendingCount() { return this.sharedService.notif.length; }
+    get initials() {
+    const { emp, empr } = this.sharedService;
+    const first = emp?.fnameEmp ?? empr?.fnameBoss ?? '';
+    const last = emp?.lnameEmp ?? empr?.lnameBoss ?? '';
+    return (first.charAt(0) + last.charAt(0)).toUpperCase();
+  }
   ngOnInit() {
     const { emp, empr } = this.sharedService;
     if (emp) this.name = `${emp.lnameEmp} ${emp.fnameEmp}`;

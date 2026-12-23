@@ -17,7 +17,7 @@ export class LeaveUpdateComponent {
   minStartDate = new Date();
   unselectableRanges: { start: Date; end: Date }[] = [];
 
-  constructor(private router: Router, private toast: ToastService,
+  constructor(private router: Router, public toast: ToastService,
     private sharedService: SharedService,
     private wLeaveService: WLeaveService,
     private employeeservice: EmployeeService) {}

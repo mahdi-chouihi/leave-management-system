@@ -19,7 +19,7 @@ export class LeaveFormComponent {
   unselectableRanges: { start: Date; end: Date }[] = [];
   statpend = true;
 
-  constructor(private router: Router, private toast: ToastService,
+  constructor(private router: Router, public toast: ToastService,
     private sharedService: SharedService,
     private wLeaveService: WLeaveService,
     private employeeservice: EmployeeService,
