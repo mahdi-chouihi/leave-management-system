@@ -1,11 +1,27 @@
-<div class="notifi-box " id="box">
-    <h2>Notifications</h2>
-    <div class="notifi-item" *ngFor="let notification of notifications" (click)="navigateToNotifCard(notification)">
-
-      <div class="text">
-        <h4>{{ notification.lnameEmp  }} {{ notification.fnameEmp }} </h4>
-        <p>I hope this message finds you well. I am writing to formally request leave  from wo...</p>
-      </div> 
+<div class="post-login-container">
+  <div class="post-login-box requests-card">
+    <button type="button" class="close-btn" routerLink="/post-login" aria-label="Close">×</button>
+    <h4>Pending requests</h4>
+    <p *ngIf="!requests.length">Nothing waiting for you. 🎉</p>
+    <div class="table-wrap" *ngIf="requests.length">
+      <table>
+        <thead>
+          <tr><th>Employee</th><th>Dates</th><th>Decision</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of requests">
+            <td>
+              <span class="avatar">{{ r.fnameEmp?.charAt(0) }}{{ r.lnameEmp?.charAt(0) }}</span>
+              {{ r.fnameEmp }} {{ r.lnameEmp }}
+            </td>
+            <td>{{ r.startLeave | date:'dd MMM' }} → {{ r.endLeave | date:'dd MMM' }}</td>
+            <td class="actions">
+              <button class="approve" (click)="decide(r, 'Approved')">✓ Approve</button>
+              <button class="deny" (click)="decide(r, 'Denied')">✕ Deny</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
-  
+</div>

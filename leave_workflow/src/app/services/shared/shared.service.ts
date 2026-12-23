@@ -1,34 +1,47 @@
-import { WLeaveService } from './../WLeave/wleave.service';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-import { Employee } from '../../classes/employee/employee'; 
-import { Employer } from '../../classes/employer/employer'; 
-import { DateLeave } from '../../classes/dateLeave/date-leave'; 
+import { Employee } from '../../classes/employee/employee';
+import { Employer } from '../../classes/employer/employer';
+import { DateLeave } from '../../classes/dateLeave/date-leave';
 
-export type emp = Employee |null;
-export type empr =  Employer |null;
-export type WLeave = DateLeave|null;
-
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class SharedService {
-   dataS :boolean=false;
-  wdaypend :WLeave =null;
-   emp:emp=null;
-   empr:empr=null;
-   notif: DateLeave[] = [];
-   getnotifcardbymatemp:WLeave=null;
-  updateData(data: any) {
-    this.dataS=data;
+  dataS = false;
+  wdaypend: DateLeave | null = null;
+  emp: Employee | null = null;
+  empr: Employer | null = null;
+  notif: DateLeave[] = [];
+  getnotifcardbymatemp: DateLeave | null = null;
+
+  constructor() {
+    if (typeof sessionStorage === 'undefined') return;
+    const saved = JSON.parse(sessionStorage.getItem('session') ?? 'null');
+    if (saved) {
+      this.emp = saved.emp;
+      this.empr = saved.empr;
+      this.dataS = !!(this.emp || this.empr);
+    }
   }
-  updateemp(worker: emp) {
-    this.emp=worker;
+
+  updateData(value: boolean) { this.dataS = value; }
+
+  updateemp(emp: Employee | null) {
+    this.emp = emp;
+    this.save();
   }
-  updateempr(worker: empr) {
-    this.empr=worker;
+
+  updateempr(empr: Employer | null) {
+    this.empr = empr;
+    this.save();
   }
-  // updatePendung(wdaypend: any) {
-  //   this.wdaypend =wdaypend ;
-  // }
+
+  logout() {
+    this.dataS = false;
+    this.emp = this.empr = this.getnotifcardbymatemp = this.wdaypend = null;
+    this.notif = [];
+    sessionStorage.removeItem('session');
+  }
+
+  private save() {
+    sessionStorage.setItem('session', JSON.stringify({ emp: this.emp, empr: this.empr }));
+  }
 }

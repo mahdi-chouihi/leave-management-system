@@ -1,53 +1,42 @@
 package com.worflow.w_leave.controller;
 
-import com.worflow.w_leave.model.Employee;
-import com.worflow.w_leave.model.Employer;
 import com.worflow.w_leave.model.WLeave;
-
 import com.worflow.w_leave.repository.WLeaveRepo;
+import com.worflow.w_leave.service.LeaveService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Map;
+import java.security.Principal;
+import java.util.*;
 
 @RestController
 @RequestMapping("/WLeave")
-@CrossOrigin( origins = "http://localhost:4200")
 public class WLeaveCon {
-    @Autowired
-    private WLeaveRepo repository;
-    @Autowired
-    private com.worflow.w_leave.service.LeaveService service;
+    @Autowired private WLeaveRepo repository;
+    @Autowired private LeaveService service;
 
     @PostMapping("/leave-form")
-    public ResponseEntity<WLeave> insertWLeave(@RequestBody WLeave wleave){
-        return ResponseEntity.ok(service.create(wleave));
-    }
-    @PostMapping("/fetch")
-    public ResponseEntity<List<WLeave>> getWLeaveEmp(@RequestBody String mat) {
-        List<WLeave> wl = repository.findByMatEmp(mat);
-        return ResponseEntity.ok(wl);
-    }
-    @PostMapping("/status-check")
-    public ResponseEntity<WLeave> getStatus(@RequestBody String mat) {
-        WLeave wl = repository.findTopByMatEmpOrderByCreationDateDesc(mat);
-        return ResponseEntity.ok(wl);
+    public WLeave insert(@RequestBody WLeave leave, Principal user) {
+        leave.setMatEmp(user.getName());
+        return service.create(leave);
     }
 
+    @PostMapping("/fetch")
+    public List<WLeave> fetch(Principal user) {
+        return repository.findByMatEmp(user.getName());
+    }
+
+    @PostMapping("/status-check")
+    public WLeave status(Principal user) {
+        return repository.findTopByMatEmpOrderByCreationDateDesc(user.getName());
+    }
 
     @PostMapping("/notification")
-    public ResponseEntity<List<WLeave>> getPending(@RequestBody String mat) {
-        List<WLeave> wl  = repository.findByMatBossAndLeaveStatus(mat, "pending");
-
-        return ResponseEntity.ok(wl);
+    public List<WLeave> pending(Principal user) {
+        return repository.findByMatBossAndLeaveStatus(user.getName(), "Pending");
     }
+
     @PostMapping("/notifcard")
-    public ResponseEntity<WLeave> updatePending(@RequestBody Map<String, String> body) {
-        return ResponseEntity.ok(service.decide(
-                body.get("matEmp"), body.get("matBoss"), body.get("leaveStatus")));
+    public WLeave decide(@RequestBody Map<String, String> body, Principal user) {
+        return service.decide(body.get("matEmp"), user.getName(), body.get("leaveStatus"));
     }
-
 }
-

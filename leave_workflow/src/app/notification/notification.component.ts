@@ -1,65 +1,26 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
 import { DateLeave } from '../classes/dateLeave/date-leave';
 import { SharedService } from '../services/shared/shared.service';
 import { WLeaveService } from '../services/WLeave/wleave.service';
+import { ToastService } from '../services/toast.service';
 
-@Component({
-  selector: 'app-notification',
-  templateUrl: './notification.component.html',
-  styleUrls: ['./notification.component.css']
-})
+@Component({ selector: 'app-notification', templateUrl: './notification.component.html', styleUrls: ['./notification.component.css'] })
 export class NotificationComponent {
-  isPopupVisible = false;
-  notifications: DateLeave[] = this.sharedService.notif;
-  // notification: DateLeave = new DateLeave();
- 
+  requests: DateLeave[] = [];
 
- 
- 
+  constructor(private shared: SharedService, private leaves: WLeaveService, private toast: ToastService) {}
 
+  ngOnInit() { this.load(); }
 
-
-  // notifications = [
-  //   {
-  //     title: 'Jane Doe',
-  //     message: 'Lorem ipsum dolor sit amet'
-  //   }
-  // ];
-
-  constructor(private router: Router,
-      private sharedService: SharedService,
-      private wLeaveService :WLeaveService 
-  ) {}
-  // ngOnInit() {
-    
-  // }
-//   getPend() {
-//     if(this.sharedService.empr?.matBoss)
-//   this.wLeaveService.getPending(this.sharedService.empr?.matBoss).subscribe({
-//     next: data => {
-//   console.log()
-//   this.notifications=data
-//   console.log( this.notifications)
-     
-//     },
-//     error: error => {
-//       alert('fetching dates went wrong, please try again.');  
-//     },
-//     complete: () => {
-//       console.log('fetching dates completed');  
-//     }
-//   });
-// }
-  togglePopup() {
-   
-    this.isPopupVisible = !this.isPopupVisible;
-    this.notifications = this.sharedService.notif;
-    console.log(this.notifications)
+  load() {
+    const boss = this.shared.empr?.matBoss;
+    if (boss) this.leaves.getPending(boss).subscribe(data => this.requests = data);
   }
 
-  navigateToNotifCard(notification:DateLeave) {
-    this.sharedService.getnotifcardbymatemp=notification;
-    this.router.navigate(['/notifcard']);
+  decide(r: DateLeave, leaveStatus: string) {
+    this.leaves.updatePending({ matEmp: r.matEmp!, matBoss: r.matBoss!, leaveStatus, daysLeft: '' }).subscribe({
+      next: () => { this.toast.show(`Request ${leaveStatus.toLowerCase()}`); this.load(); },
+      error: err => this.toast.show(err.error?.message ?? 'Something went wrong', 'error')
+    });
   }
 }

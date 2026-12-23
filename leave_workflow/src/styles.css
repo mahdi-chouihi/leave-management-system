@@ -1,4 +1,94 @@
-/* You can add global styles to this file, and also import other style files */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Roboto, Arial, sans-serif; color: #222; }
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+.login-container, .leave-container, .post-login-container {
+  min-height: 100vh; display: flex; justify-content: center; align-items: center;
+  padding: 72px 16px; background: url('app/assets/image.jpg') center / cover;
+}
+.login-box, .form-box, .post-login-box {
+  width: 100%; max-width: 560px; padding: 24px; text-align: center;
+  background: white; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.15);
+}
+.login-box, .form-box { max-width: 400px; }
+.form-group { margin-bottom: 12px; text-align: left; }
+.form-control, mat-form-field { width: 100%; }
+.form-control { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+
+:is(.login-box, .form-box, .post-login-box) button:not(.mat-mdc-icon-button) {
+  margin: 4px; padding: 10px 16px; border: 0; border-radius: 6px;
+  background: #2563eb; color: white; cursor: pointer;
+}
+.post-login-box button.approve { background: #15803d; }
+.post-login-box button.deny { background: #b91c1c; }
+button:disabled { opacity: .5; }
+
+.logout-btn {
+  position: fixed; top: 12px; right: 12px; width: 44px; height: 44px; border: 0;
+  border-radius: 50%; background: white; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px; border-bottom: 1px solid #eee; text-align: left; }
+.badge { padding: 2px 8px; margin-right: 8px; border-radius: 10px; background: #fde68a; }
+.badge.Approved { background: #bbf7d0; }
+.badge.Denied { background: #fecaca; }
+
+.toast {
+  position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 400px; margin: auto;
+  padding: 12px; border-radius: 8px; text-align: center; color: white; background: #15803d; z-index: 2000;
+}
+.toast.error { background: #b91c1c; }
+.form-box, .post-login-box { position: relative; }
+h4 { margin: 8px 32px 20px; font-size: 20px; }
+
+button.close-btn:not(.mat-mdc-icon-button) {
+  position: absolute; top: 10px; right: 10px; width: 32px; height: 32px;
+  margin: 0; padding: 0; border-radius: 50%;
+  background: #f1f5f9; color: #475569; font-size: 20px; line-height: 1;
+}
+button.close-btn:not(.mat-mdc-icon-button):hover { background: #fee2e2; color: #b91c1c; }
+
+.change-btn {
+  display: inline-block; padding: 4px 12px; border: 1px solid #2563eb; border-radius: 16px;
+  color: #2563eb; font-size: 13px; text-decoration: none;
+}
+.change-btn:hover { background: #2563eb; color: white; }
+.pending-btn {
+  position: fixed; top: 12px; left: 12px; height: 44px; padding: 0 18px;
+  display: flex; align-items: center; gap: 8px; border: 0; border-radius: 22px;
+  background: white; cursor: pointer; font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.count {
+  min-width: 22px; padding: 2px 6px; border-radius: 11px;
+  background: #dc2626; color: white; font-size: 12px;
+}
+
+.post-login-box.requests-card { max-width: 720px; }
+.requests-card th {
+  background: #f1f5f9; color: #64748b; font-size: 12px; text-transform: uppercase;
+}
+.requests-card th, .requests-card td { padding: 14px 12px; white-space: nowrap; }
+.requests-card tbody tr:hover { background: #f8fafc; }
+.avatar {
+  display: inline-flex; width: 34px; height: 34px; margin-right: 8px; border-radius: 50%;
+  align-items: center; justify-content: center;
+  background: #dbeafe; color: #1d4ed8; font-size: 13px; font-weight: 700;
+}
+.requests-card .actions button { border-radius: 16px; padding: 7px 14px; }
+.toast {
+  position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 2000;
+  display: flex; align-items: center; gap: 12px;
+  width: max-content; max-width: calc(100% - 32px); padding: 12px 14px 12px 18px;
+  background: white; border-radius: 12px; border-left: 5px solid #16a34a;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); font-weight: 500;
+  animation: toast-in .3s ease;
+}
+.toast i { font-size: 22px; color: #16a34a; }
+.toast.error { border-left-color: #dc2626; }
+.toast.error i { color: #dc2626; }
+.toast button {
+  border: 0; background: none; color: #94a3b8; font-size: 20px; cursor: pointer;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, -16px); }
+}

@@ -1,67 +1,34 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { User } from '../classes/user/user';
-
 import { SharedService } from '../services/shared/shared.service';
 import { EmployeeService } from '../services/employee/employee.service';
 import { EmployerService } from '../services/employer/employer.service';
+import { ToastService } from '../services/toast.service';
 
-
-@Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css']
-})
+@Component({ selector: 'app-login', templateUrl: './login.component.html', styleUrls: ['./login.component.css'] })
 export class LoginComponent {
+  user = new User();
 
-  user:User =new User();
-  
+  constructor(private router: Router, private employees: EmployeeService,
+    private employers: EmployerService, private shared: SharedService, private toast: ToastService) {}
 
-  constructor(private router: Router, private employeeservice :EmployeeService ,private sharedService: SharedService,private employerservice :EmployerService ){}
-  
-      
   onSubmit() {
-    // console.log(this.user);
-    if(this.user.username.startsWith('E')){
-    this.employeeservice.loginEmployee(this.user).subscribe({
-      next: data => {
-        this.sharedService.updateData(true);
-        this.sharedService.updateemp(data)
-        this.sharedService.updateempr(null)
-        console.log(data)
-        this.router.navigate(['/post-login']);  
-      },
-      error: error => {
-        alert('Invalid credentials, please try again.');  
-        this.sharedService.updateData(false);
-      },
-      complete: () => {
-        console.log('Login request completed');  
-      }
-    });}else if(this.user.username.startsWith('B')){
-      this.employerservice.loginEmployer(this.user).subscribe({
-        next: data => {
-          this.sharedService.updateData(true);
-          console.log(data)
-          this.sharedService.updateempr(data)
-          this.sharedService.updateemp(null)
-          // console.log(data)
-          this.router.navigate(['/post-login']);  
-        },
-        error: error => {
-          alert('Invalid credentials, please try again.');  
-          this.sharedService.updateData(false);
-        },
-        complete: () => {
-          console.log('Login request completed');  
-        }
-      });}else{
-        alert('Invalid credentials, please try again.');  
-        this.sharedService.updateData(false);
-      }
-    }
+    const fail = () => this.toast.show('Invalid credentials', 'error');
+    const done = () => {
+      this.shared.updateData(true);
+      this.router.navigate(['/post-login']);
+    };
+    if (this.user.username.startsWith('E')) {
+      this.employees.loginEmployee(this.user).subscribe({
+        next: data => { this.shared.updateempr(null); this.shared.updateemp(data); done(); },
+        error: fail
+      });
+    } else if (this.user.username.startsWith('B')) {
+      this.employers.loginEmployer(this.user).subscribe({
+        next: data => { this.shared.updateemp(null); this.shared.updateempr(data); done(); },
+        error: fail
+      });
+    } else fail();
   }
-  
-  
-
-
+}

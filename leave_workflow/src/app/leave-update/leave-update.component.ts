@@ -4,6 +4,7 @@ import { SharedService } from '../services/shared/shared.service';
 import { DateLeave } from '../classes/dateLeave/date-leave';
 import { WLeaveService } from '../services/WLeave/wleave.service';
 import { EmployeeService } from '../services/employee/employee.service';
+import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'leave-update',
@@ -16,7 +17,7 @@ export class LeaveUpdateComponent {
   minStartDate = new Date();
   unselectableRanges: { start: Date; end: Date }[] = [];
 
-  constructor(private router: Router,
+  constructor(private router: Router, private toast: ToastService,
     private sharedService: SharedService,
     private wLeaveService: WLeaveService,
     private employeeservice: EmployeeService) {}
@@ -47,7 +48,7 @@ export class LeaveUpdateComponent {
           }
         }
       },
-      error: () => alert('Fetching dates went wrong, please try again.')
+      error: () => this.toast.show('Could not load dates', 'error')
     });
   }
 
@@ -63,8 +64,8 @@ export class LeaveUpdateComponent {
       endLeave: this.toDay(this.dateS.endLeave!)
     };
     this.wLeaveService.insertWLeave(request).subscribe({
-      next: () => this.router.navigate(['/post-login']),
-      error: err => alert(err.error?.message ?? 'Something went wrong, please try again.')
+      next: () => { this.toast.show('Request sent'); this.router.navigate(['/post-login']); },
+      error: err => this.toast.show(err.error?.message ?? 'Something went wrong', 'error')
     });
   }
 

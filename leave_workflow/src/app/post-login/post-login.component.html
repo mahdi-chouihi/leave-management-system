@@ -1,12 +1,16 @@
 <div class="post-login-container">
-<div class="post-login-box">
-    <h5> Welcome  {{this.name}} <br> Please choose from the following options</h5>
-    <div class="button-container">
-        <button (click)="navigateToLeaveForm()">Fill Work Leave Request Form</button>
-        <button (click)="navigateToStatusCheck()">Check My Work Leave Request's Status</button>
-      </div>
+  <button class="pending-btn" *ngIf="showIcon" routerLink="/notification">
+    <i class="fa-solid fa-inbox"></i> Pending requests
+    <span class="count" *ngIf="pendingCount">{{ pendingCount }}</span>
+  </button>
+
+  <button class="logout-btn" (click)="logout()" title="Log out" aria-label="Log out">
+    <i class="fa-solid fa-right-from-bracket"></i>
+  </button>
+
+  <div class="post-login-box">
+    <h4>Welcome {{ name }}</h4>
+    <button (click)="navigateToLeaveForm()">New leave request</button>
+    <button (click)="navigateToStatusCheck()">My leave history</button>
   </div>
 </div>
-<app-icon *ngIf="showIcon"></app-icon>
-
-  

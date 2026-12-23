@@ -5,6 +5,7 @@ import { DateLeave } from '../classes/dateLeave/date-leave';
 import { WLeaveService } from '../services/WLeave/wleave.service';
 import { EmployeeService } from '../services/employee/employee.service';
 import { EmployerService } from '../services/employer/employer.service';
+import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-leave-form',
@@ -18,7 +19,7 @@ export class LeaveFormComponent {
   unselectableRanges: { start: Date; end: Date }[] = [];
   statpend = true;
 
-  constructor(private router: Router,
+  constructor(private router: Router, private toast: ToastService,
     private sharedService: SharedService,
     private wLeaveService: WLeaveService,
     private employeeservice: EmployeeService,
@@ -65,7 +66,7 @@ export class LeaveFormComponent {
           }
         }
       },
-      error: () => alert('Fetching dates went wrong, please try again.')
+      error: () => this.toast.show('Could not load dates', 'error')
     });
   }
 
@@ -76,7 +77,7 @@ export class LeaveFormComponent {
 
   submitForm() {
     if (!this.statpend) {
-      alert('You are already waiting for a response on your other request');
+      this.toast.show('You already have a pending request', 'error');
       return;
     }
     const request: any = {
@@ -85,8 +86,8 @@ export class LeaveFormComponent {
       endLeave: this.toDay(this.dateS.endLeave!)
     };
     this.wLeaveService.insertWLeave(request).subscribe({
-      next: () => this.router.navigate(['/post-login']),
-      error: err => alert(err.error?.message ?? 'Something went wrong, please try again.')
+      next: () => { this.toast.show('Request sent'); this.router.navigate(['/post-login']); },
+      error: err => this.toast.show(err.error?.message ?? 'Something went wrong', 'error')
     });
   }
 
