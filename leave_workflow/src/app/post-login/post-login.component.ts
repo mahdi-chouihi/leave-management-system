@@ -24,9 +24,9 @@ export class PostLoginComponent {
   }
   ngOnInit() {
     const { emp, empr } = this.sharedService;
-    if (emp) this.name = `${emp.lnameEmp} ${emp.fnameEmp}`;
+    if (emp) this.name = `${emp.fnameEmp} ${emp.lnameEmp}`;
     if (empr) {
-      this.name = `${empr.lnameBoss} ${empr.fnameBoss}`;
+      this.name = `${empr.fnameBoss} ${empr.lnameBoss}`;
       this.showIcon = true;
       this.wLeaveService.getPending(empr.matBoss!)
         .subscribe(data => this.sharedService.notif = data);
