@@ -1,3 +1,9 @@
+## Demo
+
+
+https://github.com/user-attachments/assets/d2a25694-80ed-4ae0-99d4-47d6e2174af8
+
+
 # Leave Management System
 
 A full-stack web app for requesting, approving and tracking employee leave. It was first built during an Advanced Internship at Sharing Technologies (August to September 2024) and improved afterwards.
